@@ -119,16 +119,24 @@ export function renderAuthArea(el, user, profile, opts = {}) {
   if (!el) return;
   if (!user) {
     el.innerHTML = `<button class="btn btn-ghost btn-sm nav-login" data-testid="login-trigger">${icon("user", 15)}Autentificare</button>`;
+    el.insertAdjacentHTML("afterbegin", `<a class="icon-btn" href="settings.html" title="Setări" aria-label="Setări">${icon("settings", 17) || "⚙"}</a>`);
     el.querySelector("button").onclick = () => (opts.onLogin ? opts.onLogin() : (window.location.href = "index.html?login=1"));
     return;
   }
   const name = user.displayName || user.email || "Utilizator";
   const onProfile = /profile(\.html|\/)$/.test(location.pathname);
+  const admin = profile && (profile.role === "admin" || profile.role === "owner");
+  const wasOpen = el.querySelector("details")?.open;
   el.innerHTML = `
-    <a class="nav-avatar${onProfile ? " is-current" : ""}" href="profile.html" title="Profilul meu" aria-label="Profilul meu" data-testid="nav-user-avatar">
-      <img class="avatar" width="34" height="34" src="${avatarUrl(name)}" alt="" />
-    </a>
-    <button class="icon-btn nav-logout" title="Ieși din cont" aria-label="Ieși din cont" data-testid="logout-button">${icon("logout", 17)}</button>`;
+    <details class="acc"${wasOpen ? " open" : ""}>
+      <summary class="nav-avatar${onProfile ? " is-current" : ""}" aria-label="Contul meu" data-testid="nav-user-avatar"><img class="avatar" width="32" height="32" src="${avatarUrl(name)}" alt="" /></summary>
+      <div class="acc-menu">
+        <a href="profile.html">Profilul meu</a>
+        <a href="settings.html">Setări</a>
+        ${admin ? '<a class="acc-admin" href="admin.html" data-testid="nav-link-admin">Studio Admin</a>' : ""}
+        <button type="button" class="nav-logout" data-testid="logout-button">Ieși din cont</button>
+      </div>
+    </details>`;
   const img = el.querySelector("img.avatar");
   avatarFor(name, profile && profile.avatarKey).then((u) => { if (u && img) img.src = u; });
   el.querySelector(".nav-logout").onclick = async () => {
@@ -983,3 +991,5 @@ initNavIndicator();
 initFx();
 initOwnerLink();
 initHeroes();
+
+document.addEventListener("click", (e) => document.querySelectorAll("details.acc[open]").forEach((d) => { if (!d.contains(e.target)) d.open = false; }));

@@ -1,4 +1,4 @@
-import { openImageEditor } from "./app-common.js?v=v32";
+import { openImageEditor } from "./app-common.js?v=v41";
 // Coperta postării trece prin același editor ca la profil.
 document.addEventListener("change", (e) => {
   const inp = e.target;

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/style.css?v=v37" />
+<link rel="stylesheet" href="assets/style.css?v=v44" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -30,7 +30,7 @@ window.addEventListener("error", function (e) {
 <script src="assets/gate.js?v=28"></script>
 <script src="assets/rich.js?v=22"></script>
 <script src="assets/terms.js?v=v38"></script>
-<script src="assets/prefs.js?v=v38"></script>
+<script src="assets/prefs.js?v=v44"></script>
 </head>
 <body>
 
@@ -38,11 +38,11 @@ window.addEventListener("error", function (e) {
   <div class="container nav-inner">
     <a class="brand" href="index.html" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort</a>
     <nav class="nav-links">
-      <a href="index.html">Feed</a>
+      <a href="index.html" data-testid="nav-link-feed">Feed</a>
       <a href="despre.html">Despre</a>
-      <a href="saved.html">Salvate</a>
-      <a href="inbox.html">Inbox</a>
-      <a href="admin.html" class="admin-only">Studio</a>
+      <a href="saved.html" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox.html" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio.html" data-testid="nav-link-studio">Studio</a>
     </nav>
     <div class="nav-actions"><div id="authArea" class="auth-area"></div></div>
   </div>
@@ -69,7 +69,7 @@ import "./assets/config.js?v=20261223d";
 import { loginWithGoogle } from "./assets/firebase.js?v=20261223d";
 import { Api, toast, TOPIC_STYLES, TOPIC_LABELS, escapeHtml, avatarUrl, fmtDate, stableSig } from "./assets/api.js?v=20261223d";
 import { icon } from "./assets/icons.js?v=20261223d";
-import { watchAuth, renderAuthArea, startAutoRefresh, openImageEditor, avatarFor, resolveMedia, applyMedia, forgetMedia } from "./assets/app-common.js?v=v32";
+import { watchAuth, renderAuthArea, startAutoRefresh, openImageEditor, avatarFor, resolveMedia, applyMedia, forgetMedia } from "./assets/app-common.js?v=v41";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 const params = new URLSearchParams(location.search);
@@ -274,7 +274,7 @@ startAutoRefresh(() => loadPosts(true));
 </script>
 <script src="assets/winter.js?v=12" defer></script>
 <script type="module" src="assets/contact.js?v=30"></script>
-<script src="assets/emoji.js?v=29" defer></script>
+<script src="assets/emoji.js?v=v41" defer></script>
 <script type="module" src="assets/extras.js?v=28"></script>
 </body>
 </html>

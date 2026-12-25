@@ -23,7 +23,8 @@
   // butonul mic stă în capătul din dreapta al câmpului în care scrii
   btn.hidden = true;
   const place = () => { if (btn.hidden) return; if (!field?.isConnected || !field.offsetParent && !field.getClientRects().length) { btn.hidden = true; return; }
-    const r = field.getBoundingClientRect(); btn.style.left = r.right - 36 + "px"; btn.style.top = (field.matches("textarea") ? r.bottom - 36 : r.top + (r.height - 30) / 2) + "px"; requestAnimationFrame(place); };
+    const host = field.parentElement; if (btn.parentElement !== host) { host.style.position = "relative"; field.after(btn); btn.classList.add("anchored"); }
+    btn.style.left = field.offsetLeft + field.offsetWidth - 36 + "px"; btn.style.top = field.offsetTop + (field.matches("textarea") ? field.offsetHeight - 36 : (field.offsetHeight - 30) / 2) + "px"; requestAnimationFrame(place); };
   chars.forEach((ch) => { const b = make("button", "", grid); b.appendChild(img(ch));
     b.onclick = () => { if (!field?.isConnected) { hint.textContent = "Apasă întâi în câmpul în care vrei emoji-ul."; return; } field.focus();
       if (field.isContentEditable) document.execCommand("insertText", false, ch);

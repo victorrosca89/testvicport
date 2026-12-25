@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/style.css?v=v37" />
+<link rel="stylesheet" href="assets/style.css?v=v44" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -31,7 +31,7 @@ window.addEventListener("error", function (e) {
 <script src="assets/gate.js?v=28"></script>
 <script src="assets/rich.js?v=22"></script>
 <script src="assets/terms.js?v=v38"></script>
-<script src="assets/prefs.js?v=v38"></script>
+<script src="assets/prefs.js?v=v44"></script>
 </head>
 <body>
 
@@ -45,16 +45,16 @@ window.addEventListener("error", function (e) {
       <a href="about/">Despre</a>
       <a href="saved/" data-testid="nav-link-saved">Salvate</a>
       <a href="inbox/" data-testid="nav-link-inbox">Inbox</a>
-      <a href="admin/" data-testid="nav-link-admin" class="admin-only">Studio</a>
+      <a href="studio/" data-testid="nav-link-studio">Studio</a>
     </nav>
     <div class="nav-actions">
-      <button class="btn btn-dark admin-only" id="newPostBtn" data-testid="new-post-trigger" aria-label="Publică articol"><span id="newPostIcon"></span><span>Publică articol</span></button>
       <div id="authArea" class="auth-area"></div>
     </div>
   </div>
 </header>
 
 <main class="feed-wrap">
+<div class="feed-publish admin-only"><button class="btn btn-dark admin-only" id="newPostBtn" data-testid="new-post-trigger" aria-label="Publică articol"><span id="newPostIcon"></span><span>Publică articol</span></button></div>
   <div class="notice" id="demoNotice" hidden data-testid="demo-notice"></div>
 
   <div class="page-head centered hero-live">
@@ -86,7 +86,7 @@ import "./assets/config.js?v=20261223d";
 import { initFirebase, onAuthChange, loginWithGoogle, registerWithEmail, loginWithEmail, resetPassword, logout } from "./assets/firebase.js?v=20261223d";
 import { Api, toast, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, avatarUrl, tagLabel, profileHref, stableSig } from "./assets/api.js?v=20261223d";
 import { icon } from "./assets/icons.js?v=20261223d";
-import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, fxReset, openShareModal, likeView, paintLike, toggleLike, attachmentSummary, viewKind, displayName } from "./assets/app-common.js?v=v32";
+import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, fxReset, openShareModal, likeView, paintLike, toggleLike, attachmentSummary, viewKind, displayName } from "./assets/app-common.js?v=v41";
 import { readSearch, applySearch, FILE_FILTERS } from "./assets/navsearch.js?v=v32";
 
 document.getElementById("year").textContent = new Date().getFullYear();
@@ -456,7 +456,7 @@ function openNewPostModal() {
 </script>
 <script src="assets/winter.js?v=12" defer></script>
 <script type="module" src="assets/contact.js?v=30"></script>
-<script src="assets/emoji.js?v=29" defer></script>
+<script src="assets/emoji.js?v=v41" defer></script>
 <script type="module" src="assets/views.js?v=28"></script>
 <script type="module" src="assets/extras.js?v=28"></script>
 </body>
