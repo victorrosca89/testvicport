@@ -29,7 +29,7 @@ def copy_contents(source, destination):
         else:
             shutil.copy2(item, target)
 
-clear_folder(ROOT, keep={"frontend", "site-gata-de-urcat", ".github", ".git", "sync_frontend.py"})
+clear_folder(ROOT, keep={"frontend", "backend", "VicPort-Instalare.exe", "site-gata-de-urcat", ".github", ".git", "sync_frontend.py"})
 copy_contents(DIST, ROOT)
 
 clear_folder(READY)

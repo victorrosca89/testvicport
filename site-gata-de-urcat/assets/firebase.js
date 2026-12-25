@@ -7,7 +7,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getAuth, GoogleAuthProvider, signInWithPopup,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  sendPasswordResetEmail, signOut, onAuthStateChanged, updateProfile
+  sendPasswordResetEmail, sendEmailVerification, signOut, onAuthStateChanged, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 let app, auth, googleProvider;
@@ -65,6 +65,11 @@ export async function resetPassword(email) {
   await initFirebase();
   const a = requireAuth();
   await sendPasswordResetEmail(a, email);
+}
+
+export async function sendVerification() {
+  await initFirebase();
+  await sendEmailVerification(requireAuth().currentUser);
 }
 
 export async function logout() {

@@ -59,7 +59,7 @@ const keys = card("Scurtături", "scurtaturi");
 [["G apoi F", "Feed"], ["G apoi C", "Chat"], ["G apoi S", "Setări"], ["G apoi D", "Despre"], ["G apoi V", "Salvate"], ["G apoi I", "Inbox"], ["/", "Căutare"], ["?", "Lista scurtăturilor"]].forEach(([k, t]) => { const r = el("div", "set-row", "", keys); el("span", "", t, r); const keysBox = el("span", "set-keys", "", r); k.split(" apoi ").forEach((x) => el("kbd", "", x, keysBox)); });
 
 const about = card("Despre VicPort");
-el("p", "", "Versiunea 28 · ultima actualizare: 24 decembrie 2026.", about);
+el("p", "", "Versiunea 28 · ultima actualizare: 25 decembrie 2026.", about);
 [["Jurnalul modificărilor", "28: Setări, export de date, scurtături. 27: formatare reparată, previzualizare în chat, pagini 404 și offline. 25: adrese curate, criptarea mesajelor."],
  ["Termeni și condiții", "Folosește platforma legal și respectuos. Nu publica și nu trimite conținut care nu îți aparține sau care dăunează altora. Administratorul poate modera conținutul."],
  ["Politica de confidențialitate", "Păstrăm datele contului, postările, mesajele și fișierele (Firebase și Backblaze). Mesajele de chat sunt criptate în baza de date, dar administratorul le poate citi. Poți exporta datele de aici și poți cere ștergerea lor prin chat."],
@@ -69,10 +69,11 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
 
 // Termeni și condiții: toți îi citesc, doar adminul îi editează
 (() => {
-  const d = [...about.querySelectorAll("details")].find((x) => x.querySelector("summary").textContent === "Termeni și condiții");
-  d.querySelector("p").remove();
+  [...about.querySelectorAll("details")].find((x) => x.querySelector("summary").textContent === "Termeni și condiții")?.remove();
+  const d = card("Termeni și condiții"); d.id = "termeni";
+  el("p", "set-hint admin-only", "Ești administrator: poți edita textul. Modificarea apare imediat tuturor.", d);
   let text = window.vpTerms;
-  const view = el("p", "", text, d); view.style.whiteSpace = "pre-wrap";
+  const view = el("p", "", text, d); view.className = "terms-view"; view.tabIndex = 0;
   const area = el("textarea", "", "", d); area.rows = 20; area.maxLength = 40000; area.hidden = true; area.setAttribute("aria-label", "Textul termenilor");
   area.style.cssText = "width:100%;box-sizing:border-box;padding:12px;border-radius:10px;font:14px/1.6 var(--font-ui)";
   const mode = (on) => { area.hidden = ok.hidden = no.hidden = !on; view.hidden = edit.hidden = on; };
@@ -82,7 +83,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
     const { getIdToken } = await import("./firebase.js?v=20261224a");
     const fd = new FormData(); fd.append("text", area.value.trim());
     const r = await fetch(window.VICPORT_API_BASE + "/api/terms", { method: "POST", headers: { Authorization: "Bearer " + (await getIdToken()) }, body: fd });
-    if (!r.ok) throw new Error("Nu s-a salvat (eroare " + r.status + ").");
+    if (!r.ok) throw new Error(r.status === 404 ? "Serverul nu are încă editorul. Urcă backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ").");
     text = view.textContent = area.value.trim(); mode(false); say("Termenii au fost salvați.");
   });
   const no = button(d, "Renunță", async () => mode(false));
@@ -104,4 +105,48 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
       if (x.url.startsWith(location.origin)) { const a = el("a", "btn btn-ghost", "Deschide pagina", row); a.href = x.url; }
       button(row, "Rezolvat", async () => { await call("/api/reports/close", { id: x.id }); await load(); }); }); };
   button(c, "Arată raportările", load);
+})();
+
+// Mod reparații (doar admin)
+(() => {
+  const c = card("Mod reparații"); c.classList.add("admin-only");
+  el("p", "set-hint", "Când e pornit, intră doar administratorii și adresele din listă.", c);
+  const onRow = el("label", "set-row", "", c); el("span", "", "Ascunde platforma", onRow); const on = el("input", "", "", onRow); on.type = "checkbox";
+  const msg = input(c, "Mesajul afișat");
+  let state = null;
+  const call = async (path, options = {}) => { const { getIdToken } = await import("./firebase.js?v=v45");
+    const r = await fetch(window.VICPORT_API_BASE + path, { ...options, headers: { Authorization: "Bearer " + (await getIdToken()) } });
+    if (!r.ok) throw new Error(r.status === 404 ? "Urcă întâi noul backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ")."); return r.json(); };
+  const push = async (next) => { if (!state) throw new Error("Setările nu s-au încărcat. Reîncarcă pagina.");
+    const body = new FormData(); body.append("on", next.on); body.append("message", next.message); body.append("emails", next.emails.join("\n"));
+    await call("/api/maintenance", { method: "POST", body }); state = next; draw(); };
+  button(c, "Salvează starea și mesajul", async () => {
+    if (on.checked && !confirm("Ascunzi platforma pentru toți ceilalți?")) return;
+    await push({ ...state, on: on.checked, message: msg.value }); say(on.checked ? "Platforma este ascunsă." : "Platforma este vizibilă.");
+  });
+  el("h3", "", "Cine are acces", c);
+  const add = input(c, "Scrie un e-mail și apasă Enter", "email"), list = el("ul", "mail-list", "", c);
+  const clean = (v) => { const m = v.trim().toLowerCase(); if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(m)) throw new Error("Adresa nu este validă."); return m; };
+  const enter = (field, fn) => field.addEventListener("keydown", async (e) => { if (e.key !== "Enter" || e.isComposing) return; e.preventDefault(); field.disabled = true;
+    try { await fn(clean(field.value)); } catch (err) { say(err.message); } field.disabled = false; if (field.isConnected) field.focus(); });
+  enter(add, async (m) => { if (state?.emails.includes(m)) throw new Error("Adresa este deja în listă."); await push({ ...state, emails: [...(state?.emails || []), m] }); add.value = ""; say("Adăugat: " + m); });
+  function draw() {
+    list.textContent = ""; if (!state.emails.length) el("li", "", "Lista este goală.", list);
+    state.emails.forEach((m) => { const li = el("li", "", "", list); el("span", "", m, li);
+      button(li, "Editează", async () => { li.textContent = ""; const f = el("input", "", "", li); f.type = "email"; f.value = m; f.setAttribute("aria-label", "Editează adresa, apoi Enter"); f.focus();
+        enter(f, async (n) => { await push({ ...state, emails: [...new Set(state.emails.map((x) => (x === m ? n : x)))] }); say("Modificat."); }); button(li, "Renunță", async () => draw()); });
+      button(li, "Șterge", async () => { if (confirm("Ștergi " + m + "?")) await push({ ...state, emails: state.emails.filter((x) => x !== m) }); }); });
+  }
+  const load = () => call("/api/maintenance/settings").then((m) => { state = m; on.checked = m.on; msg.value = m.message; draw(); });
+  new MutationObserver((_, o) => { if (document.body.classList.contains("is-admin")) { o.disconnect(); load().catch((e) => say(e.message)); } }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
+
+// Cuprins: un buton pentru fiecare secțiune, în ordinea în care apar
+(() => {
+  const nav = document.createElement("nav"); nav.className = "set-nav"; nav.setAttribute("aria-label", "Secțiuni");
+  root.querySelector(".st-head").after(nav);
+  const draw = () => { nav.textContent = ""; root.querySelectorAll(".set-card").forEach((c) => { const h = c.querySelector("h2"); if (!h) return;
+    const b = el("button", c.classList.contains("admin-only") ? "admin-only" : "", h.textContent, nav); b.type = "button"; b.onclick = () => c.scrollIntoView({ behavior: "smooth" }); }); };
+  new MutationObserver(draw).observe(root, { childList: true }); draw();
+  if (location.hash === "#termeni") setTimeout(() => document.getElementById("termeni")?.scrollIntoView(), 400);
 })();
