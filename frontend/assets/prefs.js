@@ -13,7 +13,7 @@
   let g = 0;
   addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select, [contenteditable]")) return;
     const k = e.key.toLowerCase(); if (g && Date.now() - g < 1200 && go[k]) location.href = go[k]; else if (k === "?") location.href = "settings.html#scurtaturi"; g = k === "g" ? Date.now() : 0; });
-  document.addEventListener("DOMContentLoaded", () => { import("./maintenance.js?v=v44"); const foot = (document.querySelector("footer") || document.body).appendChild(document.createElement("div")); foot.className = "vp-legal"; foot.style.cssText = "text-align:center;padding:18px 12px 90px;font:13px system-ui";
+  document.addEventListener("DOMContentLoaded", () => { import("./maintenance.js?v=v45"); const foot = (document.querySelector("footer") || document.body).appendChild(document.createElement("div")); foot.className = "vp-legal"; foot.style.cssText = "text-align:center;padding:18px 12px 90px;font:13px system-ui";
     const terms = foot.appendChild(document.createElement("a")); terms.href = "termeni.html"; terms.textContent = "Termeni și condiții";
     const rep = foot.appendChild(document.createElement("button")); rep.type = "button"; rep.textContent = "Raportează o problemă"; rep.style.cssText = "margin-left:16px;border:0;background:none;text-decoration:underline;cursor:pointer;font:inherit";
     rep.onclick = async () => { const reason = prompt("Ce vrei să raportezi?"); if (!reason?.trim()) return;
